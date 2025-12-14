@@ -1,3 +1,4 @@
+
 export type Currency = 'BRL' | 'USD' | 'EUR' | 'MXN';
 
 export interface MonthlyValues {
@@ -38,6 +39,8 @@ export interface Budget {
 // Relaxed to string to allow dynamic stages from Settings
 export type PortfolioStage = string;
 
+export type PortfolioStatus = 'On Track' | 'At Risk' | 'Off Track';
+
 export interface PortfolioItem {
   id: string;
   stage: PortfolioStage;
@@ -48,6 +51,7 @@ export interface PortfolioItem {
   contractReference: string;
   monthly: MonthlyValues;
   orgData: OrganizationalData;
+  status: PortfolioStatus;
 }
 
 export interface Contract {

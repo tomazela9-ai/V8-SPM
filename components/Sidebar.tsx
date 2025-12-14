@@ -4,9 +4,10 @@ import { LayoutDashboard, Wallet, Briefcase, FileText, Settings, Database, Hexag
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  logoUrl?: string;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, logoUrl }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Visão Geral', icon: <LayoutDashboard size={20} /> },
     { id: 'budget', label: 'Orçamento', icon: <Wallet size={20} /> },
@@ -19,9 +20,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
     <div className="w-64 bg-slate-900 text-white flex flex-col h-screen shadow-xl z-20">
       <div className="p-6 border-b border-slate-700">
         <div className="flex items-center gap-3">
-           <div className="w-10 h-10 bg-gradient-to-tr from-blue-600 to-cyan-500 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0">
-             {/* Simulating a custom uploaded logo with a branded icon */}
-             <Hexagon className="text-white" size={24} fill="currentColor" fillOpacity={0.2} />
+           <div className={`w-10 h-10 ${!logoUrl ? 'bg-gradient-to-tr from-blue-600 to-cyan-500' : 'bg-transparent'} rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/30 shrink-0 overflow-hidden`}>
+             {logoUrl ? (
+               <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" />
+             ) : (
+               <Hexagon className="text-white" size={24} fill="currentColor" fillOpacity={0.2} />
+             )}
            </div>
            <div>
              <h1 className="text-xl font-bold tracking-tight text-white leading-none">V8</h1>

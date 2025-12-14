@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Plus, Edit2, Trash2, X, Save, FileText, AlertTriangle, Calendar, Calculator, ArrowDown, Filter } from 'lucide-react';
 import { Contract, Currency, INITIAL_MONTHLY, Supplier, CurrencyRate, MonthlyValues } from '../types';
 
@@ -106,26 +106,38 @@ export const ContractView: React.FC<ContractViewProps> = ({ data, onSave, onDele
       return totalBRL;
   };
 
-  const filteredData = data.filter(item => {
-    const matchesSupplier = filterSupplier ? item.supplier === filterSupplier : true;
-    const matchesIndex = filterIndex ? item.readjustmentIndex === filterIndex : true;
-    return matchesSupplier && matchesIndex;
-  });
+  // Optimized filtering
+  const filteredData = useMemo(() => {
+    return data.filter(item => {
+      const matchesSupplier = filterSupplier ? item.supplier === filterSupplier : true;
+      const matchesIndex = filterIndex ? item.readjustmentIndex === filterIndex : true;
+      return matchesSupplier && matchesIndex;
+    });
+  }, [data, filterSupplier, filterIndex]);
 
-  const uniqueIndices = Array.from(new Set(data.map(item => item.readjustmentIndex).filter(Boolean))).sort();
+  const uniqueIndices = useMemo(() => {
+    return Array.from(new Set(data.map(item => item.readjustmentIndex).filter(Boolean))).sort();
+  }, [data]);
+
+  // Sort suppliers for dropdown
+  const sortedSuppliers = useMemo(() => {
+    return [...suppliers].sort((a, b) => a.name.localeCompare(b.name));
+  }, [suppliers]);
 
   // Logic for the specific alert section (Next 30 Days)
-  const expiringContracts = filteredData.filter(item => {
-    const end = new Date(item.endDate);
-    const today = new Date();
-    today.setHours(0,0,0,0); // Normalize today
-    
-    // Calculate difference in days
-    const diffTime = end.getTime() - today.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    return diffDays >= 0 && diffDays <= 30;
-  });
+  const expiringContracts = useMemo(() => {
+    return filteredData.filter(item => {
+      const end = new Date(item.endDate);
+      const today = new Date();
+      today.setHours(0,0,0,0); // Normalize today
+      
+      // Calculate difference in days
+      const diffTime = end.getTime() - today.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return diffDays >= 0 && diffDays <= 30;
+    });
+  }, [filteredData]);
 
   const currentMonthlyTotal = Object.values(formData.monthlyCost).reduce((a, b) => a + b, 0);
   
@@ -165,7 +177,7 @@ export const ContractView: React.FC<ContractViewProps> = ({ data, onSave, onDele
               className="pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent appearance-none cursor-pointer hover:bg-slate-50 transition-colors"
             >
               <option value="">Todos os Fornecedores</option>
-              {suppliers.map(s => (
+              {sortedSuppliers.map(s => (
                 <option key={s.id} value={s.name}>{s.name}</option>
               ))}
             </select>
@@ -323,7 +335,7 @@ export const ContractView: React.FC<ContractViewProps> = ({ data, onSave, onDele
                        className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none"
                      >
                        <option value="">Selecione...</option>
-                       {suppliers.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+                       {sortedSuppliers.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
                      </select>
                    </div>
                    <div>

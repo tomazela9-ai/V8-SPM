@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, X, Save, ArrowRight } from 'lucide-react';
-import { PortfolioItem, Currency, INITIAL_MONTHLY, INITIAL_ORG_DATA, MOCK_EXCHANGE_RATES, PortfolioStage, StageDefinition, Product, OrgEntity, CurrencyRate, MonthlyValues } from '../types';
+import { Plus, Edit2, Trash2, X, Save, ArrowRight, Activity } from 'lucide-react';
+import { PortfolioItem, Currency, INITIAL_MONTHLY, INITIAL_ORG_DATA, MOCK_EXCHANGE_RATES, PortfolioStage, StageDefinition, Product, OrgEntity, CurrencyRate, MonthlyValues, PortfolioStatus } from '../types';
 
 interface PortfolioViewProps {
   data: PortfolioItem[];
@@ -32,7 +32,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ data, onSave, onDe
     year: new Date().getFullYear(),
     contractReference: '',
     monthly: { ...INITIAL_MONTHLY },
-    orgData: { ...INITIAL_ORG_DATA }
+    orgData: { ...INITIAL_ORG_DATA },
+    status: 'On Track'
   });
 
   const handleOpenModal = (item?: PortfolioItem) => {
@@ -50,7 +51,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ data, onSave, onDe
         year: new Date().getFullYear(),
         contractReference: '',
         monthly: { ...INITIAL_MONTHLY },
-        orgData: { ...INITIAL_ORG_DATA }
+        orgData: { ...INITIAL_ORG_DATA },
+        status: 'On Track'
       });
     }
     setIsModalOpen(true);
@@ -84,6 +86,15 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ data, onSave, onDe
        totalBRL += monthly[key] * rateData.rates[key];
     }
     return totalBRL;
+  };
+
+  const getStatusColor = (status: PortfolioStatus) => {
+    switch(status) {
+      case 'On Track': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+      case 'At Risk': return 'bg-amber-100 text-amber-700 border-amber-200';
+      case 'Off Track': return 'bg-rose-100 text-rose-700 border-rose-200';
+      default: return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
   };
 
   const filteredData = activeStageFilter === 'All' 
@@ -145,15 +156,22 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ data, onSave, onDe
             <div key={item.id} className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-6 items-start md:items-center hover:shadow-md transition-shadow">
               
               {/* Status Indicator */}
-              <div className="w-full md:w-32 flex-shrink-0">
-                <div className="text-xs font-bold uppercase tracking-wider mb-1 text-indigo-600">
-                  {item.stage}
+              <div className="w-full md:w-32 flex-shrink-0 space-y-2">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider mb-1 text-slate-500">
+                    {item.stage}
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                    <div 
+                      className="h-full rounded-full bg-indigo-500"
+                      style={{ width: `${((currentStageIndex + 1) / stageNames.length) * 100}%` }}
+                    ></div>
+                  </div>
                 </div>
-                <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full rounded-full bg-indigo-500"
-                    style={{ width: `${((currentStageIndex + 1) / stageNames.length) * 100}%` }}
-                  ></div>
+                
+                <div className={`px-2 py-1.5 rounded-md text-xs font-bold border text-center flex items-center justify-center gap-1 ${getStatusColor(item.status)}`}>
+                   <Activity size={12} />
+                   {item.status}
                 </div>
               </div>
 
@@ -233,15 +251,33 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({ data, onSave, onDe
                       className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                  </div>
-                 <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">Etapa Atual</label>
-                    <select
-                      value={formData.stage}
-                      onChange={e => setFormData({ ...formData, stage: e.target.value as PortfolioStage })}
-                      className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none"
-                    >
-                      {sortedStages.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
-                    </select>
+                 <div className="grid grid-cols-2 gap-4">
+                   <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Etapa Atual</label>
+                      <select
+                        value={formData.stage}
+                        onChange={e => setFormData({ ...formData, stage: e.target.value as PortfolioStage })}
+                        className="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none"
+                      >
+                        {sortedStages.map(s => <option key={s.id} value={s.name}>{s.name}</option>)}
+                      </select>
+                   </div>
+                   <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+                      <select
+                        value={formData.status}
+                        onChange={e => setFormData({ ...formData, status: e.target.value as PortfolioStatus })}
+                        className={`w-full border border-slate-300 rounded-lg px-3 py-2 outline-none font-medium ${
+                          formData.status === 'On Track' ? 'text-emerald-700 bg-emerald-50' :
+                          formData.status === 'At Risk' ? 'text-amber-700 bg-amber-50' :
+                          'text-rose-700 bg-rose-50'
+                        }`}
+                      >
+                        <option value="On Track">On Track</option>
+                        <option value="At Risk">At Risk</option>
+                        <option value="Off Track">Off Track</option>
+                      </select>
+                   </div>
                  </div>
                  <div className="col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-1">Descrição Longa (Escopo)</label>

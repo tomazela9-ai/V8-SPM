@@ -26,12 +26,14 @@ const DUMMY_PORTFOLIO: PortfolioItem[] = [
   {
     id: 'p1', stage: 'Execução', shortDescription: 'Migração Cloud', longDescription: 'Migração de 80% dos servidores on-premise para AWS.', currency: 'BRL', year: 2024, contractReference: '',
     monthly: { ...INITIAL_MONTHLY, jan: 20000, feb: 30000 },
-    orgData: { vp: 'Tecnologia', vpUser: 'Carlos Silva', directorate: 'Infraestrutura', management: 'Ops', coordinator: 'João', product: 'Azure Cloud' }
+    orgData: { vp: 'Tecnologia', vpUser: 'Carlos Silva', directorate: 'Infraestrutura', management: 'Ops', coordinator: 'João', product: 'Azure Cloud' },
+    status: 'On Track'
   },
   {
     id: 'p2', stage: 'Backlog', shortDescription: 'Novo App Vendas', longDescription: 'Desenvolvimento mobile nativo para força de vendas.', currency: 'BRL', year: 2024, contractReference: '',
     monthly: { ...INITIAL_MONTHLY, mar: 50000 },
-    orgData: { vp: 'Comercial', vpUser: 'Pedro Santos', directorate: 'Digital', management: 'Mobile', coordinator: 'Lucas', product: 'App' }
+    orgData: { vp: 'Comercial', vpUser: 'Pedro Santos', directorate: 'Digital', management: 'Mobile', coordinator: 'Lucas', product: 'App' },
+    status: 'At Risk'
   }
 ];
 
@@ -97,6 +99,9 @@ const App: React.FC = () => {
   const [stages, setStages] = useState<StageDefinition[]>(DUMMY_STAGES);
   const [orgEntities, setOrgEntities] = useState<OrgEntity[]>(DUMMY_ORG);
 
+  // Logo State
+  const [logoUrl, setLogoUrl] = useState<string>('');
+
   // Budget Handlers
   const saveBudget = (item: Budget) => {
     setBudgets(prev => {
@@ -141,7 +146,7 @@ const App: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} logoUrl={logoUrl} />
       
       <main className="flex-1 overflow-hidden relative">
         <div className="h-full overflow-y-auto">
@@ -190,6 +195,7 @@ const App: React.FC = () => {
               currencies={currencies} setCurrencies={setCurrencies}
               stages={stages} setStages={setStages}
               orgEntities={orgEntities} setOrgEntities={setOrgEntities}
+              logoUrl={logoUrl} setLogoUrl={setLogoUrl}
             />
           )}
         </div>

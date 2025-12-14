@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, X, Save, Box, Coins, Users, Layers, Shield, UserCircle, Briefcase, GitPullRequest, CheckSquare, Copy } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Save, Box, Coins, Users, Layers, Shield, UserCircle, Briefcase, GitPullRequest, CheckSquare, Copy, Monitor, Upload } from 'lucide-react';
 import { Product, Supplier, CurrencyRate, OrgEntity, StageDefinition, INITIAL_MONTHLY, Currency } from '../types';
 
 interface SettingsViewProps {
@@ -13,14 +13,16 @@ interface SettingsViewProps {
   setStages: React.Dispatch<React.SetStateAction<StageDefinition[]>>;
   orgEntities: OrgEntity[];
   setOrgEntities: React.Dispatch<React.SetStateAction<OrgEntity[]>>;
+  logoUrl: string;
+  setLogoUrl: React.Dispatch<React.SetStateAction<string>>;
 }
 
-type TabType = 'products' | 'suppliers' | 'currencies' | 'stages' | 'vp' | 'director' | 'manager' | 'coordinator' | 'workflow';
+type TabType = 'products' | 'suppliers' | 'currencies' | 'stages' | 'vp' | 'director' | 'manager' | 'coordinator' | 'workflow' | 'system';
 
 const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
-  products, setProducts, suppliers, setSuppliers, currencies, setCurrencies, stages, setStages, orgEntities, setOrgEntities
+  products, setProducts, suppliers, setSuppliers, currencies, setCurrencies, stages, setStages, orgEntities, setOrgEntities, logoUrl, setLogoUrl
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('products');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -39,6 +41,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     { id: 'director', label: 'Diretor', icon: <UserCircle size={18} /> },
     { id: 'manager', label: 'Gerente', icon: <Briefcase size={18} /> },
     { id: 'coordinator', label: 'Coordenador', icon: <Users size={18} /> },
+    { id: 'system', label: 'Sistema', icon: <Monitor size={18} /> },
   ];
 
   // Helper for Year Dropdown
@@ -138,6 +141,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const newRates = { ...formData.rates };
     MONTH_KEYS.forEach(k => newRates[k] = val);
     setFormData({ ...formData, rates: newRates });
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (end) => {
+        setLogoUrl(end.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   // -- Render Helper --
@@ -250,6 +264,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             ))}
           </tbody>
         );
+       case 'system':
+         return null; // Special render
        default: // Org entities
          return (
           <tbody>
@@ -303,7 +319,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       <div className="bg-white rounded-b-xl rounded-tr-xl border border-slate-200 shadow-sm flex-1 flex flex-col overflow-hidden">
-        {activeTab !== 'workflow' && (
+        {activeTab !== 'workflow' && activeTab !== 'system' && (
           <div className="p-4 border-b border-slate-100 flex justify-end">
             <button onClick={() => handleOpenModal()} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 text-sm">
               <Plus size={16} /> Adicionar Novo
@@ -311,14 +327,58 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         )}
         
-        <div className="overflow-auto flex-1">
-          <table className="w-full text-sm text-left text-slate-600">
-            <thead className="text-xs text-slate-700 uppercase bg-slate-50 border-b">
-              {renderTableHeader()}
-            </thead>
-            {renderTableContent()}
-          </table>
-        </div>
+        {activeTab === 'system' ? (
+          <div className="p-8">
+            <h3 className="font-bold text-slate-800 mb-6 text-lg border-b pb-2">Identidade Visual</h3>
+            <div className="flex flex-col md:flex-row items-start gap-8">
+              <div className="w-40 h-40 bg-slate-100 border-2 border-dashed border-slate-300 rounded-2xl flex items-center justify-center overflow-hidden relative group">
+                {logoUrl ? (
+                   <img src={logoUrl} alt="Logo Preview" className="w-full h-full object-contain p-2" />
+                ) : (
+                   <div className="text-center">
+                     <Monitor className="mx-auto text-slate-300 mb-2" size={32} />
+                     <span className="text-xs text-slate-400">Sem Logo</span>
+                   </div>
+                )}
+              </div>
+              
+              <div className="flex-1 max-w-md space-y-4">
+                <div>
+                   <label className="block text-sm font-bold text-slate-700 mb-2">Carregar Logo da Empresa</label>
+                   <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+                     Esta imagem será exibida na barra lateral e em relatórios.
+                     Formatos aceitos: PNG, JPG. Tamanho recomendado: 200x200px.
+                   </p>
+                   <div className="flex items-center gap-4">
+                      <label className="cursor-pointer bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium py-2 px-4 rounded-lg flex items-center gap-2 shadow-sm transition-all">
+                        <Upload size={16} />
+                        Escolher Arquivo
+                        <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+                      </label>
+                      {logoUrl && (
+                        <button onClick={() => setLogoUrl('')} className="text-sm text-red-500 hover:text-red-700 hover:underline">
+                           Remover
+                        </button>
+                      )}
+                   </div>
+                </div>
+                
+                <div className="bg-blue-50 p-4 rounded-lg border border-blue-100 text-xs text-blue-700">
+                  <span className="font-bold">Nota:</span> A imagem é salva temporariamente no navegador. Em uma versão de produção, seria enviada ao servidor.
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-auto flex-1">
+            <table className="w-full text-sm text-left text-slate-600">
+              <thead className="text-xs text-slate-700 uppercase bg-slate-50 border-b">
+                {renderTableHeader()}
+              </thead>
+              {renderTableContent()}
+            </table>
+          </div>
+        )}
       </div>
 
       {/* MODAL */}
